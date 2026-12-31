@@ -27,10 +27,6 @@
     sheet.className = 'sheet';
     for (const sel of ['h1', '.ornament', '.message', '.signature']) sheet.append(card.querySelector(sel).cloneNode(true));
     sheet.querySelector('#recipient').removeAttribute('id');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      sheet.classList.add('final', 'glassed');
-      return document.body.append(sheet);
-    }
     const env = document.createElement('div');
     env.className = 'env';
     env.innerHTML = '<i class="back"></i><i class="front"></i><i class="flap"></i><b class="seal">✦</b>';
@@ -41,13 +37,13 @@
     Object.assign(sheet.style, { width: W + 'px', height: ph / k + 'px', marginLeft: -W / 2 + 'px', transform: `scale(${k})` });
     const move = (el, frames, duration, delay = 0) =>
       el.animate(frames, { duration, delay, fill: 'forwards', easing: 'cubic-bezier(.45,0,.2,1)' });
-    move(env, [{ opacity: 0, translate: '-50% 20%', rotate: '-8deg' }, { opacity: 1, translate: '-50% -50%', rotate: '0deg' }], 900);
-    move(seal, [{ scale: 1, opacity: 1 }, { scale: 1.6, opacity: 0 }], 450, 1100);
+    move(env, [{ opacity: 0, transform: 'translate(-50%,20%) rotate(-8deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) rotate(0deg)' }], 900);
+    move(seal, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }], 450, 1100);
     setTimeout(() => {                                  // золотые искры из печати
       for (let i = 0; i < 24; i++) {
         const dot = document.createElement('u'), a = i / 24 * 6.283, r = 60 + Math.random() * 90;
         env.append(dot);
-        move(dot, [{ translate: '0 0', opacity: 1 }, { translate: `${Math.cos(a)*r}px ${Math.sin(a)*r}px`, opacity: 0 }], 900);
+        move(dot, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(a)*r}px, ${Math.sin(a)*r}px)`, opacity: 0 }], 900);
       }
     }, 1100);
     move(flap, [{ transform: 'rotateX(0)' }, { transform: 'rotateX(180deg)' }], 900, 1500);
@@ -57,13 +53,15 @@
       const first = sheet.getBoundingClientRect();
       out.cancel();
       sheet.removeAttribute('style');
+      sheet.style.transformOrigin = '0 0';
       sheet.classList.add('final', 'glassed');
       document.body.append(sheet);
       const last = sheet.getBoundingClientRect();
+      Object.assign(sheet.style, { top: last.top + 'px', bottom: 'auto', margin: '0 auto' });
       move(sheet, [
-        { transformOrigin: '0 0', transform: `translate(${first.left - last.left}px, ${first.top - last.top}px) scale(${k})`, height: first.height / k + 'px' },
-        { transformOrigin: '0 0', transform: 'none', height: last.height + 'px' }
-      ], 1100).onfinish = e => e.target.cancel();
+        { transform: `translate(${first.left - last.left}px, ${first.top - last.top}px) scale(${k})`, height: first.height / k + 'px' },
+        { transform: 'none', height: last.height + 'px' }
+      ], 1100).onfinish = e => { e.target.cancel(); sheet.removeAttribute('style'); };
       move(env, [{ opacity: 1 }, { opacity: 0 }], 700).onfinish = () => env.remove();
     };
   };
