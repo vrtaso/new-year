@@ -1,4 +1,4 @@
-    :root {
+:root {
       --glass: rgba(25, 20, 24, .38);
       --line: rgba(255, 255, 255, .24);
       --gold: #f3d49a;
@@ -199,3 +199,6 @@
 
 /* письмо из того же стекла, что и кнопка */
 .sheet, .sheet.final { border: 1px solid var(--line); background: linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,.055) 42%, rgba(25,15,20,.25)); box-shadow: 0 25px 90px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.24); -webkit-backdrop-filter: blur(24px) saturate(145%); backdrop-filter: blur(24px) saturate(145%); }
+
+/* пока письмо в конверте, без backdrop-filter: иначе браузер рисует его поверх конверта */
+.env .sheet { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(135deg, #7a4a4c, #4a2226 45%, #341a1f); }
