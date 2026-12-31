@@ -34,13 +34,11 @@
     const env = document.createElement('div');
     env.className = 'env';
     env.innerHTML = '<i class="back"></i><i class="front"></i><i class="flap"></i><b class="seal">✦</b>';
-    const [, , flap, seal] = env.children;
-    sheet.classList.add('final');
-    sheet.style.visibility = 'hidden';
-    document.body.append(env, sheet);
-    const last = sheet.getBoundingClientRect();
-    Object.assign(sheet.style, { top: last.top + 'px', bottom: 'auto', margin: '0 auto' });
-    const k = env.offsetWidth * .9 / last.width, ph = env.offsetHeight * .86;
+    const [, front, flap, seal] = env.children;
+    front.before(sheet);          // между задней и передней частью конверта
+    document.body.append(env);
+    const W = Math.min(520, innerWidth * .92), k = env.offsetWidth * .9 / W, ph = env.offsetHeight * .86;
+    Object.assign(sheet.style, { width: W + 'px', height: ph / k + 'px', marginLeft: -W / 2 + 'px', transform: `scale(${k})` });
     const move = (el, frames, duration, delay = 0) =>
       el.animate(frames, { duration, delay, fill: 'forwards', easing: 'cubic-bezier(.45,0,.2,1)' });
     move(env, [{ opacity: 0, translate: '-50% 20%', rotate: '-8deg' }, { opacity: 1, translate: '-50% -50%', rotate: '0deg' }], 900);
@@ -54,28 +52,20 @@
     }, 1100);
     move(flap, [{ transform: 'rotateX(0)' }, { transform: 'rotateX(180deg)' }], 900, 1500);
     setTimeout(() => { flap.style.zIndex = 0; flap.classList.add('open'); }, 1950);
-    setTimeout(() => {
-      const e = env.getBoundingClientRect(), cut = e.top + e.height * .55;
-      const x = e.left + e.width * .05 - last.left;
-      const at = y => ({ transformOrigin: '0 0', transform: `translate(${x}px, ${y - last.top}px) scale(${k})`, height: ph / k + 'px' });
-      const out = move(sheet, [at(e.top + e.height * .07), at(cut - ph - 8)], 1200);
-      sheet.dataset.cut = cut;
-      sheet.style.visibility = '';
-      sheet.classList.add('glassed');                 // то же стекло, что у капсулы
-      const clip = () => {                            // низ письма скрыт в конверте
-        if (!sheet.dataset.cut) return void (sheet.style.clipPath = '');
-        const hidden = Math.max(0, sheet.getBoundingClientRect().bottom - cut) / k;
-        sheet.style.clipPath = `inset(0 0 ${hidden}px 0)`;
-        requestAnimationFrame(clip);
-      };
-      clip();
-      out.onfinish = () => {
-        delete sheet.dataset.cut;
-        move(sheet, [at(cut - ph - 8), { transformOrigin: '0 0', transform: 'none', height: last.height + 'px' }], 1100)
-          .onfinish = () => { sheet.getAnimations().forEach(a => a.cancel()); sheet.removeAttribute('style'); };
-        move(env, [{ opacity: 1 }, { opacity: 0 }], 700).onfinish = () => env.remove();
-      };
-    }, 2400);
+    const out = move(sheet, [{ transform: `translateY(0) scale(${k})` }, { transform: `translateY(${-ph * 1.14}px) scale(${k})` }], 1400, 2400);
+    out.onfinish = () => {        // письмо полностью вышло, теперь увеличиваем
+      const first = sheet.getBoundingClientRect();
+      out.cancel();
+      sheet.removeAttribute('style');
+      sheet.classList.add('final', 'glassed');
+      document.body.append(sheet);
+      const last = sheet.getBoundingClientRect();
+      move(sheet, [
+        { transformOrigin: '0 0', transform: `translate(${first.left - last.left}px, ${first.top - last.top}px) scale(${k})`, height: first.height / k + 'px' },
+        { transformOrigin: '0 0', transform: 'none', height: last.height + 'px' }
+      ], 1100).onfinish = e => e.target.cancel();
+      move(env, [{ opacity: 1 }, { opacity: 0 }], 700).onfinish = () => env.remove();
+    };
   };
   const canvas = document.createElement('canvas');
   canvas.id = 'glass';
