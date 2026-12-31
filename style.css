@@ -167,7 +167,7 @@
 .card .enter:hover, .card .enter:focus-visible { background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.38), rgba(255,255,255,.06) 45%, transparent 70%); }
 .card .enter:focus-visible { outline: 2px solid #fff; outline-offset: -10px; }
 
-.env { position: fixed; z-index: 2; left: 50%; top: 58%; width: min(400px, 88vw); aspect-ratio: 3 / 2; translate: -50% -50%; perspective: 1000px; }
+.env { position: fixed; z-index: 2; left: 50%; top: 58%; width: min(400px, 88vw); aspect-ratio: 3 / 2; transform: translate(-50%,-50%); -webkit-perspective: 1000px; perspective: 1000px; }
 .env i, .env i::before, .env i::after { position: absolute; inset: 0; font-style: normal; border-radius: 8px; }
 .env .back { background: linear-gradient(#a98b5f, #d8c29a); box-shadow: 0 35px 70px rgba(0,0,0,.55), 0 0 60px rgba(243,212,154,.35); }
 .env .paper { inset: 6% 5%; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #5a2a2e; background: linear-gradient(160deg, #fffdf8, #f7eedd); box-shadow: 0 8px 30px rgba(0,0,0,.3), inset 0 0 0 7px #fffdf8, inset 0 0 0 8px #c9a25e; }
@@ -188,7 +188,7 @@
 .env .flap.open::before { background: radial-gradient(#f3d49a 1.5px, transparent 2px) 0 0 / 16px 16px, linear-gradient(#5d101b, #94222f); }
 .env u { position: absolute; z-index: 6; left: 50%; top: 58%; width: 6px; height: 6px; border-radius: 50%; background: #ffe2a0; box-shadow: 0 0 10px 3px #f3b94f; }
 .sheet { --gold: #96691f; position: absolute; z-index: 1; left: 50%; top: 7%; transform-origin: top center; overflow: hidden; padding: 36px 28px; text-align: center; color: #4a2a2a; background: linear-gradient(160deg, #fffdf8, #f6ecd9); border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.45), inset 0 0 0 8px #fffdf8, inset 0 0 0 9px #c9a25e; }
-.sheet.final { position: fixed; inset: 0; margin: auto; width: min(520px, 92vw); height: fit-content; max-height: 88svh; overflow-y: auto; }
+.sheet.final { position: fixed; inset: 0; margin: auto; width: min(520px, 92vw); height: fit-content; max-height: 88vh; max-height: 88svh; overflow-y: auto; }
 .sheet h1 { font-size: clamp(32px, 8vw, 50px); text-shadow: none; }
 .sheet .message { color: inherit; }
 
@@ -202,3 +202,7 @@
 
 /* пока письмо в конверте, без backdrop-filter: иначе браузер рисует его поверх конверта */
 .env .sheet { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(135deg, #7a4a4c, #4a2226 45%, #341a1f); }
+
+.env i, .env i::before, .env i::after, .sheet.final { top: 0; right: 0; bottom: 0; left: 0; }
+.env .flap { bottom: 40%; }
+.env .back, .env .front, .env .flap { -webkit-transform-style: flat; }
